@@ -1,68 +1,70 @@
 package com.suvika.studio.model;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Getter;
+import lombok.Setter; // You can use Lombok @Getter and @Setter if you prefer
+
 import java.math.BigDecimal;
 import java.util.List;
 
+@Entity
+@Table(name = "products")
+@Getter // Optional: if using Lombok for getters/setters
+@Setter
 public class Product {
-    private Long id;
-    private String code;
-    private String name;
-    private String colorway;
-    private String fabric;
-    private BigDecimal price;
-    private BigDecimal compareAtPrice;
-    private List<String> imageUrls; // List array structure 1
-    private List<String> videoUrls; // List array structure 2
-    private String slug;
-    private String collection;
-    private boolean active;
 
-    // Required constructor for JSON bindings
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String sku;
+    private String name;
+    private String color;
+    private String material;
+    private BigDecimal price;
+    private BigDecimal originalPrice; // This field requires a getter
+
+    @ElementCollection
+    private List<String> imageUrls; // Renamed from images
+
+    @ElementCollection
+    private List<String> videos;
+
+    private String slug;
+    private String category;
+    private boolean inStock;
+
+    // Default constructor
     public Product() {}
 
-    // Master Constructor matching your exact parameters
-    public Product(Long id, String code, String name, String colorway, String fabric,
-                   BigDecimal price, BigDecimal compareAtPrice, List<String> imageUrls,
-                   List<String> videoUrls, String slug, String collection, boolean active) {
+    // All-args constructor
+    public Product(Long id, String sku, String name, String color, String material,
+                   BigDecimal price, BigDecimal originalPrice, List<String> images,
+                   List<String> videos, String slug, String category, boolean inStock) {
         this.id = id;
-        this.code = code;
+        this.sku = sku;
         this.name = name;
-        this.colorway = colorway;
-        this.fabric = fabric;
+        this.color = color;
+        this.material = material;
         this.price = price;
-        this.compareAtPrice = compareAtPrice;
-        this.imageUrls = imageUrls;
-        this.videoUrls = videoUrls;
+        this.originalPrice = originalPrice;
+        this.imageUrls = new java.util.ArrayList<>();
+        this.videos = videos;
         this.slug = slug;
-        this.collection = collection;
-        this.active = active;
+        this.category = category;
+        this.inStock = inStock;
     }
 
-    // Getters
-    public Long getId() { return id; }
-    public String getCode() { return code; }
-    public String getName() { return name; }
-    public String getColorway() { return colorway; }
-    public String getFabric() { return fabric; }
-    public BigDecimal getPrice() { return price; }
-    public BigDecimal getCompareAtPrice() { return compareAtPrice; }
-    public List<String> getImageUrls() { return imageUrls; }
-    public List<String> getVideoUrls() { return videoUrls; }
-    public String getSlug() { return slug; }
-    public String getCollection() { return collection; }
-    public boolean isActive() { return active; }
+    // --- ADD THIS GETTER (if not using Lombok @Getter) ---
+    public BigDecimal getOriginalPrice() {
+        return originalPrice;
+    }
 
-    // Setters
-    public void setId(Long id) { this.id = id; }
-    public void setCode(String code) { this.code = code; }
-    public void setName(String name) { this.name = name; }
-    public void setColorway(String colorway) { this.colorway = colorway; }
-    public void setFabric(String fabric) { this.fabric = fabric; }
-    public void setPrice(BigDecimal price) { this.price = price; }
-    public void setCompareAtPrice(BigDecimal compareAtPrice) { this.compareAtPrice = compareAtPrice; }
-    public void setImageUrls(List<String> imageUrls) { this.imageUrls = imageUrls; }
-    public void setVideoUrls(List<String> videoUrls) { this.videoUrls = videoUrls; }
-    public void setSlug(String slug) { this.slug = slug; }
-    public void setCollection(String collection) { this.collection = collection; }
-    public void setActive(boolean active) { this.active = active; }
+    public void setOriginalPrice(BigDecimal originalPrice) {
+        this.originalPrice = originalPrice;
+    }
+
+    // Add other getters/setters as needed...
 }
