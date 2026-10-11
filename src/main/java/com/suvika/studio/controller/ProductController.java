@@ -16,7 +16,7 @@ public class ProductController {
     public ProductController(ProductService productService) { this.productService = productService; }
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> getProducts(@RequestParam(required = false) String collection) {
+    public ResponseEntity<Map<String, Object>> getProducts(@RequestParam(name = "collection", required = false) String collection) {
         List<Product> products = (collection == null || collection.trim().isEmpty()) ? productService.findAll() : productService.findByCollection(collection);
         Map<String, Object> res = new HashMap<>();
         res.put("products", products);
@@ -26,7 +26,7 @@ public class ProductController {
     }
 
     @GetMapping("/collections/{slug}")
-    public ResponseEntity<Map<String, Object>> getProductsByCollectionSlug(@PathVariable String slug) {
+    public ResponseEntity<Map<String, Object>> getProductsByCollectionSlug(@PathVariable("slug") String slug) {
         Map<String, Object> res = new HashMap<>();
         res.put("products", productService.findByCollection(slug));
         res.put("activeCollection", slug);
@@ -35,7 +35,7 @@ public class ProductController {
     }
 
     @GetMapping("/{slug}")
-    public ResponseEntity<Product> getProductBySlug(@PathVariable String slug) {
+    public ResponseEntity<Product> getProductBySlug(@PathVariable("slug") String slug) {
         Product p = productService.findBySlug(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found: " + slug));
         return ResponseEntity.ok(p);
     }
