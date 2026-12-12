@@ -4,6 +4,7 @@ import com.suvika.studio.config.JwtUtil;
 import com.suvika.studio.dto.AuthResponse;
 import com.suvika.studio.dto.LoginRequest;
 import com.suvika.studio.dto.RegisterRequest;
+import com.suvika.studio.dto.ResetPasswordRequest;
 import com.suvika.studio.model.User;
 import com.suvika.studio.repository.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -70,5 +71,14 @@ public class AuthService {
                 user.getFullName(),
                 user.getRole()
         );
+    }
+
+    public void resetPassword(ResetPasswordRequest request) {
+        User user = userRepository.findByEmail(request.getEmail().trim().toLowerCase())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No account found with this email address"));
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 }

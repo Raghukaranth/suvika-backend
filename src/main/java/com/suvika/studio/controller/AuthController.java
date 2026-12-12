@@ -3,6 +3,7 @@ package com.suvika.studio.controller;
 import com.suvika.studio.dto.AuthResponse;
 import com.suvika.studio.dto.LoginRequest;
 import com.suvika.studio.dto.RegisterRequest;
+import com.suvika.studio.dto.ResetPasswordRequest;
 import com.suvika.studio.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -67,5 +68,23 @@ public class AuthController {
                         e -> e.getDefaultMessage() != null ? e.getDefaultMessage() : "Invalid data",
                         (e1, e2) -> e1
                 ));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request,
+            BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return ResponseEntity.badRequest().body(getValidationErrors(bindingResult));
+        }
+        try {
+            authService.resetPassword(request);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Password updated successfully. You can now sign in.");
+            return ResponseEntity.ok(response);
+        } catch (ResponseStatusException ex) {
+            return buildErrorResponse(ex);
+        }
     }
 }
