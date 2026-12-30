@@ -36,7 +36,7 @@ public class ProductController {
 
     @GetMapping("/{slug}")
     public ResponseEntity<Product> getProductBySlug(@PathVariable("slug") String slug) {
-        Product p = productService.findBySlug(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found: " + slug));
+        Product p = productService.findBySlugOrId(slug).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found: " + slug));
         return ResponseEntity.ok(p);
     }
 }

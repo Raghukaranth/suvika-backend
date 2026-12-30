@@ -81,6 +81,12 @@ public class ProductService {
                 .findFirst();
     }
 
+    public Optional<Product> findBySlugOrId(String key) {
+        return findBySlug(key).or(() -> key.matches("\\d{1,18}")
+                ? productRepository.findById(Long.parseLong(key))
+                : Optional.empty());
+    }
+
     public List<Product> search(String query) {
         List<Product> allProducts = productRepository.findAll();
         if (query == null || query.trim().isEmpty()) return allProducts;
