@@ -38,8 +38,16 @@ public class ProductImageController {
             }
 
             // 3. Generate a unique filename to prevent overwriting
-            String originalFileName = file.getOriginalFilename();
-            String uniqueFileName = UUID.randomUUID().toString() + "_" + originalFileName;
+            String extension = switch (String.valueOf(file.getContentType())) {
+                case "image/jpeg" -> ".jpg";
+                case "image/png" -> ".png";
+                case "image/webp" -> ".webp";
+                default -> null;
+            };
+            if (extension == null) {
+                return ResponseEntity.badRequest().build();
+            }
+            String uniqueFileName = UUID.randomUUID() + extension;
             Path filePath = uploadPath.resolve(uniqueFileName);
 
             // 4. Save the physical file to the suvika-media-upload folder
